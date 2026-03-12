@@ -1,0 +1,14 @@
+[mcp_servers.rna-literature]
+command = "python3"
+args = ["-m", "rna_literature_mcp.server"]
+cwd = "/absolute/path/to/rna-literature-mcp"
+env = {
+  PYTHONPATH = "/absolute/path/to/rna-literature-mcp/src",
+  RNA_LITERATURE_MCP_DB_PATH = "~/.rna-literature-mcp/experimental_results.sqlite",
+  NCBI_EMAIL = "your.email@example.org",
+  UNPAYWALL_EMAIL = "your.email@example.org",
+  CROSSREF_MAILTO = "your.email@example.org",
+  RNA_LITERATURE_MCP_LOG_LEVEL = "INFO"
+}
+startup_timeout_sec = 15
+tool_timeout_sec = 120

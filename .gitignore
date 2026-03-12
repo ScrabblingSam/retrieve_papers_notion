@@ -1,0 +1,11 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite-shm
+*.sqlite-wal
+data/downloads/
+data/private/
