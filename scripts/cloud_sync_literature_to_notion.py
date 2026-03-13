@@ -100,7 +100,7 @@ def main() -> int:
         papers=new_papers,
         query=query,
         sources=sources,
-        date_from=date_from.isoformat() if date_from else None,
+        date_from=date_from.isoformat(),
         date_to=date_to.isoformat() if date_to else None,
     )
 
@@ -108,7 +108,7 @@ def main() -> int:
         {
             "query": query,
             "sources": sources,
-            "date_from": date_from.isoformat() if date_from else None,
+            "date_from": date_from.isoformat(),
             "date_to": date_to.isoformat() if date_to else None,
             "retrieved_results": len(result["results"]),
             "new_papers_appended": len(new_papers),

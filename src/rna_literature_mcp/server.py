@@ -140,43 +140,13 @@ class LiteratureMCPApplication:
         if tool is None:
             return self._error(request_id, -32602, f"Unknown tool: {name}")
         try:
-            result = tool.handler(arguments)
-            return self._success(
-                request_id,
-                {
-                    "content": [{"type": "text", "text": json_dumps(result)}],
-                    "structuredContent": result,
-                    "isError": False,
-                },
-            )
+            return self._tool_response(request_id, tool.handler(arguments), is_error=False)
         except MCPToolError as exc:
-            result = exc.to_result()
-            return self._success(
-                request_id,
-                {
-                    "content": [{"type": "text", "text": json_dumps(result)}],
-                    "structuredContent": result,
-                    "isError": True,
-                },
-            )
+            return self._tool_response(request_id, exc.to_result(), is_error=True)
         except Exception as exc:  # pragma: no cover - final safety net
             LOGGER.exception("Unhandled tool error")
-            result = {
-                "error": {
-                    "type": "internal_error",
-                    "message": str(exc),
-                    "details": {},
-                    "retryable": False,
-                }
-            }
-            return self._success(
-                request_id,
-                {
-                    "content": [{"type": "text", "text": json_dumps(result)}],
-                    "structuredContent": result,
-                    "isError": True,
-                },
-            )
+            result = {"error": {"type": "internal_error", "message": str(exc), "details": {}, "retryable": False}}
+            return self._tool_response(request_id, result, is_error=True)
 
     def _search_papers(self, arguments: dict[str, Any]) -> dict[str, Any]:
         validated = validate_search_papers_input(
@@ -205,6 +175,16 @@ class LiteratureMCPApplication:
             query=validated.query,
             filters=validated.filters,
             max_results=validated.max_results,
+        )
+
+    def _tool_response(self, request_id: Any, result: dict[str, Any], *, is_error: bool) -> dict[str, Any]:
+        return self._success(
+            request_id,
+            {
+                "content": [{"type": "text", "text": json_dumps(result)}],
+                "structuredContent": result,
+                "isError": is_error,
+            },
         )
 
     @staticmethod

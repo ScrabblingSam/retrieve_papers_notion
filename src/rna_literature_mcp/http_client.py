@@ -32,7 +32,7 @@ class HttpClient:
         params: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
     ) -> str:
-        return self._request(url, params=params, headers=headers).decode("utf-8")
+        return self._request("GET", url, params=params, headers=headers).decode("utf-8")
 
     def get_bytes(
         self,

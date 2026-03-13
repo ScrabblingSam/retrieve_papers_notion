@@ -123,14 +123,14 @@ class PubMedBackend:
             journal = normalize_whitespace(article.findtext("./MedlineCitation/Article/Journal/Title"))
             pub_date = self._parse_pub_date(article)
             doi = None
-            for article_id in article.findall(".//PubmedData/ArticleIdList/ArticleId"):
-                if article_id.attrib.get("IdType") == "doi":
-                    doi = normalize_whitespace(article_id.text)
-                    break
             pmcid = None
             for article_id in article.findall(".//PubmedData/ArticleIdList/ArticleId"):
-                if article_id.attrib.get("IdType") == "pmc":
+                id_type = article_id.attrib.get("IdType")
+                if id_type == "doi" and doi is None:
+                    doi = normalize_whitespace(article_id.text)
+                elif id_type == "pmc" and pmcid is None:
                     pmcid = normalize_whitespace(article_id.text)
+                if doi is not None and pmcid is not None:
                     break
             results.append(
                 PaperRecord(

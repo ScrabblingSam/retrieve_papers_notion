@@ -54,7 +54,7 @@ class NotionClient:
         """Collect URL strings already present in a page."""
 
         urls: set[str] = set()
-        self._collect_block_urls_recursive(page_id, urls)
+        self._collect_block_urls(page_id, urls)
         return urls
 
     def append_literature_section(
@@ -94,33 +94,36 @@ class NotionClient:
                 headers=self.headers,
             )
 
-    def _collect_block_urls_recursive(self, block_id: str, urls: set[str]) -> None:
-        cursor: str | None = None
-        while True:
-            params = {"page_size": 100}
-            if cursor:
-                params["start_cursor"] = cursor
-            try:
-                payload = self.http_client.get_json(
-                    f"https://api.notion.com/v1/blocks/{block_id}/children",
-                    params=params,
-                    headers=self.headers,
-                )
-            except Exception as exc:
-                raise BackendError(
-                    "Failed to read the target Notion page.",
-                    details={"reason": str(exc)},
-                    retryable=False,
-                ) from exc
+    def _collect_block_urls(self, root_id: str, urls: set[str]) -> None:
+        stack = [root_id]
+        while stack:
+            block_id = stack.pop()
+            cursor: str | None = None
+            while True:
+                params: dict[str, object] = {"page_size": 100}
+                if cursor:
+                    params["start_cursor"] = cursor
+                try:
+                    payload = self.http_client.get_json(
+                        f"https://api.notion.com/v1/blocks/{block_id}/children",
+                        params=params,
+                        headers=self.headers,
+                    )
+                except Exception as exc:
+                    raise BackendError(
+                        "Failed to read the target Notion page.",
+                        details={"reason": str(exc)},
+                        retryable=False,
+                    ) from exc
 
-            for block in payload.get("results", []):
-                urls.update(_extract_urls_from_value(block))
-                if block.get("has_children"):
-                    self._collect_block_urls_recursive(block["id"], urls)
+                for block in payload.get("results", []):
+                    urls.update(_extract_urls_from_value(block))
+                    if block.get("has_children"):
+                        stack.append(block["id"])
 
-            if not payload.get("has_more"):
-                return
-            cursor = payload.get("next_cursor")
+                if not payload.get("has_more"):
+                    break
+                cursor = payload.get("next_cursor")
 
     @staticmethod
     def _heading_block(text: str) -> dict[str, Any]:
@@ -158,13 +161,7 @@ class NotionClient:
             {
                 "object": "block",
                 "type": "paragraph",
-                "paragraph": {
-                    "rich_text": [
-                        _text(f"Title: {paper.title}"),
-                        _text(" | Abstract: "),
-                        _text(abstract),
-                    ]
-                },
+                "paragraph": {"rich_text": [_text(f"Title: {paper.title} | Abstract: {abstract}")]},
             },
         ]
 
