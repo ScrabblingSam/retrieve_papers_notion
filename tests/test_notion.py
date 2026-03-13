@@ -29,7 +29,7 @@ class NotionTests(unittest.TestCase):
         paragraph_text = blocks[1]["paragraph"]["rich_text"]
         self.assertIn("Date: 2026-03-12", bullet_text[0]["text"]["content"])
         self.assertEqual(bullet_text[1]["text"]["link"]["url"], "https://example.org/paper")
-        self.assertIn("Abstract", paragraph_text[1]["text"]["content"])
+        self.assertIn("Abstract", paragraph_text[0]["text"]["content"])
 
 
 if __name__ == "__main__":
